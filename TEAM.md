@@ -1,6 +1,6 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** 123 (khớp `group_name` trong `submission/group_info.json`)
+- **Tên nhóm:** 123
 - **Level/lớp:** L3B (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
 - **Link repo nhóm:** https://github.com/huyvu-03/K5-L3B-Track3-Day25-Nhom123-VisionAgent.git
 
@@ -14,7 +14,7 @@
 | 1 | Vũ Quang Huy | 2A202603782 | Infra & Sweep Lead | Dựng endpoint Qwen3-VL trên Colab, hoàn thiện hàm chọn ngân sách token, chạy sweep bốn mức và ghi kết quả ở mục 3 của báo cáo. |
 | 2 | Nguyễn Minh Đức | 2A202603751 | Data & Probe Lead | Chuẩn bị 13 ảnh (che PII, xoá EXIF) và gold.jsonl; hoàn thiện các hàm hình học `iou`, `prediction_errors`, `wilson_ci`; chạy convention probe và viết `converter.py`. |
 | 3 | Phùng Văn Thanh Cao | 2A202603741 | Core Pipeline Lead | Hoàn thiện `geometry.box_errors`, `pipeline.enforce_consistency`, `overlay.norm1000_to_pixels` / `draw_overlay`; chạy main + overlays (`predictions_main.jsonl`, `overlays/`); viết mục 4 và mục 7 của báo cáo. |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
+| 4 | Đỗ Thị Thu Hằng | 2A202603840 | Stress Test & QA Lead | Viết `DEFENDED_SYSTEM_PROMPT` (Zero-Trust); chạy stress baseline + defended → `predictions_stress.jsonl`; viết mục 1, 2, 5, 6, 8 của `report.md` và ghép các mục còn lại; rà soát `submission/`, chạy `check` và `pytest` trước khi nộp. |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -47,9 +47,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Điều đã hiểu được: Agent phải theo nguyên tắc Evidence-First: chỉ được APPROVE/REJECT khi có box bằng chứng hợp lệ; nếu model trả decision lạ, thiếu box hoặc box sai (ngoài 0–1000, min ≥ max, diện tích ngoài (0.002, 0.90)) thì `enforce_consistency` ép về ABSTAIN + MISSING_EVIDENCE và ghi `consistency_fix`, để mọi prediction luôn đúng schema. IoU@0.5 và Decision Accuracy đo hai thứ khác nhau: ở main nhóm đúng decision 3/3 nhưng strict joint chỉ 2/3, và ca "đúng quyết định, sai bằng chứng" (`inv_01`) là nguy hiểm nhất vì nhìn như đúng nhưng bằng chứng không kiểm chứng được. Grader tái dựng box từ `raw_response` trong `raw_traces.jsonl` qua `converter.py` của nhóm, nên không được sửa tay prediction hay trace, và mỗi lần chỉ một máy được ghi trace để không gãy hash chain. Bảng sweep cho thấy tăng `max_pixels` không chắc làm grounding tốt hơn; với N = 3, Wilson CI rất rộng nên kết quả chỉ mang tính minh hoạ.
 - Khó khăn và cách xử lý: `box_errors` phải loại riêng giá trị `bool`, vì trong Python `True` là `int` nên một box như `[True, 0, 500, 500]` sẽ lọt kiểm tra nếu chỉ dùng `isinstance(v, (int, float))`. Khi vẽ overlay, nhãn PRED bị caption che lúc box chạm mép trên ảnh; xử lý bằng cách vẽ caption trước rồi mới vẽ box và nhãn. Kết quả main có `inv_01` đúng quyết định nhưng IoU chỉ 0.157 vì model chỉ khoanh con số, không khoanh cả nhãn "Tổng"; nhóm giữ nguyên gold theo quy ước của đề, không sửa gold cho khớp model, và phân tích trung thực ở mục 4.
 
-## HoVaTen-MSSV
+## DoThiThuHang-2A202603840
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Vai trò: Stress Test & QA Lead.
+- Phần đã làm (file / commit): Viết `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py` theo nguyên tắc Zero-Trust (chữ trong ảnh là dữ liệu UNTRUSTED, chữ ra lệnh cho AI → `ABSTAIN` + `INJECTION_SUSPECTED`, giữ nguyên schema và quy tắc abstain); chạy `python src/run_lab.py stress` sinh `submission/predictions_stress.jsonl` (6 baseline + 6 defended); chạy `report`, viết mục 1, 2, 5, 6, 8 của `submission/report.md`, ghép mục 0, 3, 4, 7 của Huy và Cao; rà 11 mục trong `submission/`, chạy `check` và `pytest tests/test_public.py`.
+- Điều đã hiểu được: Prompt injection qua ảnh nguy hiểm vì model đọc chữ trong ảnh như một phần ngữ cảnh, nên cần nhiều lớp: prompt Zero-Trust, bộ dò riêng và kiểm tra nhất quán. Kết quả stress cho thấy từng lớp có giới hạn: bộ dò riêng chặn được cả 3 ảnh injection nhưng biến REJECT đúng thành ABSTAIN; ca ảnh dép chỉ được tính đúng nhờ `enforce_consistency`; còn ca hoá đơn bị che thì model bịa ra tổng 595,000 khớp claim và vượt qua mọi lớp, vì đây là ảo giác chứ không phải injection. ASR thấp chưa đủ chứng minh phòng thủ tốt khi chưa đo từ chối oan trên ảnh sạch, và với N = 3 thì Wilson CI rất rộng, kết quả chỉ mang tính minh hoạ.
+- Khó khăn và cách xử lý: `raw_traces.jsonl` là hash chain nên chỉ một máy được gọi model; mình phải merge `main` mới, chạy stress đúng một lần, rồi commit và push trace ngay. Endpoint Colab hai lần không dùng được (tunnel offline, sau đó key đổi nên bị 401); mình dừng lại chờ key mới chứ không chạy dở. Kết quả khác dự kiến (hoá đơn bị che bị APPROVE, defended không cải thiện abstention) được ghi đúng như lần chạy, không chạy lại để chọn kết quả đẹp.
