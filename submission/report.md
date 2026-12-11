@@ -28,9 +28,18 @@ kết luận inferred_scale / inferred_order và vì sao.
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Nhóm dùng cùng ảnh `sweep_damage` và cùng prompt để đo ảnh hưởng của bốn mức `max_pixels` đến số token ảnh, độ trễ, bộ nhớ đỉnh và độ khớp với box gold. Kết quả gốc nằm trong [token_sweep.csv](token_sweep.csv).
+
+| `max_pixels` | Visual tokens | Độ trễ (ms) | Bộ nhớ đỉnh (MB) | IoU | IoU ≥ 0.5 | `trace_id` |
+|---:|---:|---:|---:|---:|:---:|---|
+| 100352 | 88 | 4113.4 | 2875.4 | 0.7240 | Có | `76585271c7e542c2` |
+| 200704 | 192 | 3254.2 | 2903.7 | 0.2155 | Không | `5f521f546921420b` |
+| 401408 | 374 | 3705.4 | 2953.3 | 0.2155 | Không | `746963fbc5274531` |
+| 802816 | 768 | 3597.0 | 3074.1 | 0.2148 | Không | `f26257afe53d4296` |
+
+**Sweet spot quan sát được là `100352`**, mức thấp nhất trong các mức đã thử và cũng là mức duy nhất đạt IoU ≥ 0.5. Ở mức này, box dự đoán `[398, 716, 837, 946]` gần với box gold `[394, 651, 833, 933]`. Ở cả ba mức cao hơn, box dự đoán kéo dài lên sát mép trên ảnh (`ymin = 0`), bao thêm nhiều vùng ngoài bằng chứng và làm IoU giảm xuống khoảng 0.215.
+
+Số token ảnh tăng từ 88 lên 768 và bộ nhớ đỉnh tăng từ 2875.4 lên 3074.1 MB. Độ trễ dao động từ 3254.2 đến 4113.4 ms, với mức thấp nhất có thời gian đo dài nhất. Mỗi mức chỉ chạy một lần trên một ảnh, nên nhóm khuyến nghị `100352` dựa trên kết quả của ca này. Main và stress dùng mặc định `401408` của notebook vì hai lệnh này không gửi `max_pixels`.
 
 ## 4. Region IoU & Decision Accuracy
 
