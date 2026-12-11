@@ -1,13 +1,13 @@
 """converter.py — quy đổi box thô của model về chuẩn DUY NHẤT của Lab 25:
 [xmin, ymin, xmax, ymax] trong hệ 0–1000.
 
-Điền 2 hằng số theo KẾT QUẢ convention_probe.json (đừng đoán!), rồi hoàn thiện to_standard_box.
+Hai hằng số dưới đây lấy từ KẾT QUẢ convention_probe.json trên endpoint của nhóm.
 Script chấm của TA import file này và kiểm tra nó khớp với convention_probe.json.
 """
 
 # Kết quả thăm dò trên Qwen3-VL-4B (xem convention_probe.json -> inferred_scale / inferred_order)
-INFERRED_SCALE = None  # TODO: "norm1000" | "relative01" | "absolute_pixels"
-INFERRED_ORDER = None  # TODO: "xyxy" | "yxyx"
+INFERRED_SCALE = "norm1000"  # đo được: mean IoU 0.8469, cao nhất trong 6 giả thuyết
+INFERRED_ORDER = "xyxy"
 
 
 def to_standard_box(raw_box, img_w, img_h):

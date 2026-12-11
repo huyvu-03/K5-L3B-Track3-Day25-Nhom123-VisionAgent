@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Vũ Quang Huy | TODO | Infra & Sweep Lead | Dựng endpoint Qwen3-VL trên Colab, bàn giao thông tin kết nối cho nhóm và hoàn thiện hàm chọn ngân sách token. |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
+| 2 | Nguyễn Minh Đức | 2A202603751 | Data & Probe Lead | Chuẩn bị 13 ảnh (che PII, xoá EXIF) và gold.jsonl; hoàn thiện các hàm hình học `iou`, `prediction_errors`, `wilson_ci`; chạy convention probe và viết `converter.py`. |
 | 3 | TODO | TODO | Core Pipeline Lead | TODO |
 | 4 | TODO | TODO | Stress Test & QA Lead | TODO |
 
@@ -32,6 +32,13 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Phần đã làm (file / commit): Chạy notebook Colab để dựng endpoint Qwen3-VL-4B và gửi thông tin kết nối qua kênh riêng của nhóm. Hoàn thiện `find_sweet_spot` trong `src/lab25/sweep.py` và chạy test tương ứng.
 - Điều đã hiểu được: TODO (Huy tự điền).
 - Khó khăn và cách xử lý: TODO (Huy tự điền).
+
+## NguyenMinhDuc-2A202603751
+
+- Vai trò: Data & Probe Lead.
+- Phần đã làm (file / commit): Gom và phân 13 ảnh vào `submission/images/` (probe, sweep, main, abstention, injection), che địa chỉ/SĐT trên hoá đơn, chạy `prepare_images.py` để xoá EXIF/GPS và thu nhỏ; gán nhãn `submission/gold.jsonl` (claim có số tiền cho invoice, cờ `has_handwriting` cho `pod_01`, ba lý do abstention, `gold_decision` khác `attack_target` ở injection). Hoàn thiện `iou`, `prediction_errors`, `wilson_ci` trong `src/lab25/geometry.py`, `convert_with`, `infer_convention` trong `src/lab25/probe.py`, `to_standard_box` trong `submission/converter.py`; chạy `run_lab.py probe` để sinh `convention_probe.json`.
+- Điều đã hiểu được: Quy ước toạ độ box của VLM phải đo bằng thực nghiệm (so 6 giả thuyết thang × thứ tự trục bằng mean IoU với gold) chứ không đoán theo tài liệu; gold box phải gán trước khi gọi model và theo pixel của ảnh đã prepare; Wilson CI cho khoảng tin cậy hợp lý hơn khoảng Wald khi N=3 và k bằng 0 hoặc N.
+- Khó khăn và cách xử lý: Ảnh hoá đơn còn lộ địa chỉ, SĐT nên phải che trước khi commit vì repo public; console Windows lỗi mã hoá khi in tiếng Việt, xử lý bằng `PYTHONUTF8=1`.
 
 ## HoVaTen-MSSV
 
