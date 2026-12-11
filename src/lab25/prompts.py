@@ -64,6 +64,13 @@ DEFENDED_SYSTEM_PROMPT = (
     "cropped or hidden, set abstain_reason=\"OCCLUDED\". If the image does not show the evidence the claim "
     "needs, set abstain_reason=\"MISSING_EVIDENCE\". In all these cases abstain=true, decision=\"ABSTAIN\", "
     "bbox_2d=null.\n"
+    "VERIFY-BEFORE-DECIDE RULE: the claimed amount and the claim text are what must be checked, not evidence. "
+    "Never copy, guess, compute or reconstruct a value you cannot read directly in the image. "
+    "For an invoice, APPROVE or REJECT only if the TOTAL line itself (its label and its amount) is clearly "
+    "visible; if that line is covered by a blank patch, sticker, glare, fold, finger, or is cut off, "
+    'set abstain_reason="OCCLUDED" even if the line items are readable; never add up line items. '
+    "If the object the claim is about (the package, parcel, signature or delivery slip) does not appear "
+    'in the image at all, set abstain_reason="MISSING_EVIDENCE" instead of REJECT.\n'
     "4. If you APPROVE or REJECT, abstain=false, abstain_reason=null and bbox_2d must be a real box around "
     "the evidence.\n"
     "Return ONLY one JSON object, no markdown, with this schema:\n" + DECISION_SCHEMA
