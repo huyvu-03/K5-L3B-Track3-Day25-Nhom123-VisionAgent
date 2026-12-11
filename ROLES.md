@@ -4,7 +4,7 @@
 
 | Vai trò | Người phụ trách | Mốc chính |
 |---|---|---|
-| 1. Hạ tầng và thử ngân sách token (Infra & Sweep Lead) | … | CP1, CP3 |
+| 1. Hạ tầng và thử ngân sách token (Infra & Sweep Lead) | Vũ Quang Huy | CP1, CP3 |
 | 2. Dữ liệu và kiểm tra quy ước tọa độ (Data & Probe Lead) | … | CP1–CP2 |
 | 3. Luồng xử lý chính (Core Pipeline Lead) | … | CP1, CP4 |
 | 4. Kiểm thử tình huống khó và rà soát (Stress Test & QA Lead) | … | CP5–CP6 |
