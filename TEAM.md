@@ -11,7 +11,7 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | Vũ Quang Huy | TODO | Infra & Sweep Lead | Dựng endpoint Qwen3-VL trên Colab, bàn giao thông tin kết nối cho nhóm và hoàn thiện hàm chọn ngân sách token. |
+| 1 | Vũ Quang Huy | 2A202603782 | Infra & Sweep Lead | Dựng endpoint Qwen3-VL trên Colab, hoàn thiện hàm chọn ngân sách token, chạy sweep bốn mức và ghi kết quả ở mục 3 của báo cáo. |
 | 2 | Nguyễn Minh Đức | 2A202603751 | Data & Probe Lead | Chuẩn bị 13 ảnh (che PII, xoá EXIF) và gold.jsonl; hoàn thiện các hàm hình học `iou`, `prediction_errors`, `wilson_ci`; chạy convention probe và viết `converter.py`. |
 | 3 | Phùng Văn Thanh Cao | 2A202603741 | Core Pipeline Lead | Hoàn thiện `geometry.box_errors`, `pipeline.enforce_consistency`, `overlay.norm1000_to_pixels` / `draw_overlay`; chạy main + overlays (`predictions_main.jsonl`, `overlays/`); viết mục 4 và mục 7 của báo cáo. |
 | 4 | TODO | TODO | Stress Test & QA Lead | TODO |
@@ -26,12 +26,12 @@ INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
 
-## VuQuangHuy-TODO
+## VuQuangHuy-2A202603782
 
 - Vai trò: Infra & Sweep Lead.
-- Phần đã làm (file / commit): Chạy notebook Colab để dựng endpoint Qwen3-VL-4B và gửi thông tin kết nối qua kênh riêng của nhóm. Hoàn thiện `find_sweet_spot` trong `src/lab25/sweep.py` và chạy test tương ứng.
-- Điều đã hiểu được: TODO (Huy tự điền).
-- Khó khăn và cách xử lý: TODO (Huy tự điền).
+- Phần đã làm (file / commit): Dựng endpoint Qwen3-VL-4B trên Colab T4 và gửi thông tin kết nối qua kênh riêng của nhóm. Hoàn thiện và kiểm thử `find_sweet_spot` (`1e72ae7`). Chạy sweep bốn mức và lưu `submission/token_sweep.csv` cùng trace (`927320f`). Tổng hợp kết quả ở mục 3 của báo cáo nhóm.
+- Điều đã hiểu được: Tăng `max_pixels` làm tăng số token ảnh và bộ nhớ đỉnh trong lượt sweep này. Mức 100352 cho IoU tốt nhất trên ảnh đã thử, còn độ trễ dao động giữa các lần gọi. Cần thêm ảnh và lượt đo lặp để đánh giá ngân sách phù hợp cho các ca khác.
+- Khó khăn và cách xử lý: Sau khi kết nối lại Colab, lượt kiểm tra qua ngrok có lúc trả 502. Mình khởi tạo lại runtime, lấy URL và API key mới để tiếp tục dùng endpoint.
 
 ## NguyenMinhDuc-2A202603751
 
